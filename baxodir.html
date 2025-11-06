@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soat</title>
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #00ffff;
+            text-align: center;
+        }
+
+        .clock, .stopwatch, .timer {
+            margin: 20px;
+            padding: 20px;
+            border: 2px solid #00ffff;
+            border-radius: 20px;
+            box-shadow: 0 0 25px #00ffff;
+            background: rgba(0, 0, 0, 0.3);
+            width: 280px;
+        }
+
+        .time {
+            font-size: 50px;
+            margin: 10px 0;
+            text-shadow: 0 0 20px #00ffff;
+        }
+
+        button {
+            background: #00ffff;
+            border: none;
+            color: black;
+            font-size: 16px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 5px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #00cccc;
+        }
+
+        input {
+            width: 80px;
+            text-align: center;
+            font-size: 18px;
+            border-radius: 10px;
+            border: none;
+            padding: 5px;
+        }
+        footer {
+            background:rgba(0,0,0,0.3);
+            padding:10px;
+            font-size:16px;
+            border-top:1px solid #00b4d8;
+        }
+    </style>
+</head>
+<body>
+
+<div class="clock">
+    <h2>Soat</h2>
+    <div class="time" id="clock">00:00:00</div>
+</div>
+
+<div class="stopwatch">
+    <h2>Sekundomer</h2>
+    <div class="time" id="stopwatch">00:00:00</div>
+    <button id="startStopBtn">Start</button>
+    <button id="resetBtn">Reset</button>
+</div>
+
+<div class="timer">
+    <h2>Taymer</h2>
+    <input type="number" id="timerInput" placeholder="soniya" min="1">
+    <div class="time" id="timerDisplay">00</div>
+    <button id="startTimerBtn">Boshlash</button>
+    <button id="resetTimerBtn">To‘xtatish</button>
+</div>
+
+<audio id="dingSound" preload="auto">
+    <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" type="audio/ogg">
+</audio>
+
+<footer>
+    &copy; 2025 Baxodir Komiljanov
+</footer>
+
+<script>
+
+    function updateClock() {
+        const now = new Date();
+        let h = String(now.getHours()).padStart(2, '0');
+        let m = String(now.getMinutes()).padStart(2, '0');
+        let s = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('clock').textContent = ${h}:${m}:${s};
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    let swInterval;
+    let seconds = 0;
+    let running = false;
+    const stopwatch = document.getElementById('stopwatch');
+    const startStopBtn = document.getElementById('startStopBtn');
+
+    function formatTime(sec) {
+        let h = String(Math.floor(sec / 3600)).padStart(2, '0');
+        let m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+        let s = String(sec % 60).padStart(2, '0');
+        return ${h}:${m}:${s};
+    }
+
+    startStopBtn.onclick = function() {
+        if (!running) {
+            running = true;
+            startStopBtn.textContent = "Stop";
+            swInterval = setInterval(() => {
+                seconds++;
+                stopwatch.textContent = formatTime(seconds);
+            }, 1000);
+        } else {
+            running = false;
+            startStopBtn.textContent = "Start";
+            clearInterval(swInterval);
+        }
+    }
+
+    document.getElementById('resetBtn').onclick = function() {
+        clearInterval(swInterval);
+        running = false;
+        seconds = 0;
+        stopwatch.textContent = "00:00:00";
+        startStopBtn.textContent = "Start";
+    }
+
+    let timer;
+    const dingSound = document.getElementById('dingSound');
+
+    document.getElementById('startTimerBtn').onclick = function() {
+        let time = parseInt(document.getElementById('timerInput').value);
+        if (isNaN(time) || time <= 0) return;
+        clearInterval(timer);
+        document.getElementById('timerDisplay').textContent = time;
+        dingSound.load();
+        timer = setInterval(() => {
+            time--;
+            document.getElementById('timerDisplay').textContent = time;
+            if (time <= 0) {
+                clearInterval(timer);
+                let count = 0;
+                let repeat = setInterval(() => {
+                    dingSound.currentTime = 0;
+                    dingSound.play();
+                    count++;
+                    if (count >= 5) clearInterval(repeat);
+                }, 300);
+            }
+        }, 1000);
+    }
+
+    document.getElementById('resetTimerBtn').onclick = function() {
+        clearInterval(timer);
+        document.getElementById('timerDisplay').textContent = "00";
+    }
+</script>
+
+</body>
+</html>
